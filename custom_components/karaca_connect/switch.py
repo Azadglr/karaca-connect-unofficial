@@ -137,14 +137,20 @@ class KaracaModeSwitch(KaracaBaseDevice, CoordinatorEntity, SwitchEntity):
         async with guard.lock:
             self._require_available()
             current = self._mode_from(self.coordinator.data)
-            if current == str(self.mode_id) and guard.recent_mode in (None, current):
+            if current == str(self.mode_id) and guard.command_hint in (None, current):
                 self._schedule_refresh()
                 return
             if not guard.allow():
                 raise HomeAssistantError("Karaca komut koruması: birkaç saniye sonra tekrar deneyin.")
+            guard.record_attempt(self.mode_id)
             try:
                 await self.api.set_mode(self.mode_id, True)
                 guard.record_accepted(self.mode_id)
+            except Exception:
+                # A network error may occur after the device accepted the write.
+                # Keep the target briefly so an explicit stop is not discarded.
+                guard.record_attempt(self.mode_id)
+                raise
             finally:
                 self._schedule_refresh()
 
@@ -157,7 +163,7 @@ class KaracaModeSwitch(KaracaBaseDevice, CoordinatorEntity, SwitchEntity):
         async with guard.lock:
             self._require_available()
             current = self._mode_from(self.coordinator.data)
-            recent = guard.recent_mode
+            recent = guard.command_hint
             # The cloud may still report the prior state immediately after a
             # write. If it conflicts with our recent acknowledgement, obtain
             # one fresh read before deciding whether standby is appropriate.
@@ -166,10 +172,15 @@ class KaracaModeSwitch(KaracaBaseDevice, CoordinatorEntity, SwitchEntity):
                     current = self._mode_from(await self.api.get_detail())
 
                 # Do not cancel another active program. Allow cancelling our own
-                # acknowledged start even if the fresh state is still standby.
+                # recent attempted start even if the fresh state is still standby.
                 if current != target and not (current == str(MODE_STANDBY) and recent == target):
                     return
-                await self.api.set_mode(MODE_STANDBY, True)
+                guard.record_attempt(MODE_STANDBY)
+                try:
+                    await self.api.set_mode(MODE_STANDBY, True)
+                except Exception:
+                    guard.record_attempt(MODE_STANDBY)
+                    raise
                 guard.record_accepted(MODE_STANDBY)
             finally:
                 self._schedule_refresh()

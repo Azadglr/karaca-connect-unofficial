@@ -152,6 +152,24 @@ async def test_stop_waits_for_previous_write_but_heating_is_never_queued():
 
 
 @pytest.mark.asyncio
+async def test_ambiguous_activation_failure_can_still_be_cancelled():
+    api=SimpleNamespace(
+        set_mode=AsyncMock(side_effect=[TimeoutError("activation response absent"),None]),
+        get_detail=AsyncMock(return_value={"detail":{"mode":1},"meta":{"connected":True}}),
+    )
+    c=fake_coordinator()
+    guard=CommandGuard()
+    tea=mode_switch(api,c,entry("A"),9,guard)
+    with pytest.raises(TimeoutError):
+        await tea.async_turn_on()
+    assert guard.recent_mode is None  # never pretend the start succeeded
+    assert guard.command_hint=="9"
+    await tea.async_turn_off()
+    assert [x.args for x in api.set_mode.call_args_list]==[(9,True),(1,True)]
+    assert guard.recent_mode=="1"
+
+
+@pytest.mark.asyncio
 async def test_fresh_read_prevents_stopping_different_mode():
     api=SimpleNamespace(set_mode=AsyncMock(),get_detail=AsyncMock(return_value={"detail":{"mode":2},"meta":{"connected":True}}))
     c=fake_coordinator()

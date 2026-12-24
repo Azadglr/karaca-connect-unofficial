@@ -13,6 +13,8 @@ class CommandGuard:
         self._last_command = None
         self._accepted_mode = None
         self._accepted_at = None
+        self._attempt_mode = None
+        self._attempt_at = None
         self._refresh_task = None
         self._refresh_generation = 0
 
@@ -24,12 +26,28 @@ class CommandGuard:
         self._last_command = now
         return True
 
+    def record_attempt(self, mode):
+        """Retain the target even after a network timeout, solely for safe stop."""
+        now = time.monotonic()
+        self._last_command = now
+        self._attempt_at = now
+        self._attempt_mode = str(mode)
+
+    @property
+    def command_hint(self):
+        """A recent issued target is not proof of actual device state."""
+        if self._attempt_at is not None and time.monotonic() - self._attempt_at <= 10:
+            return self._attempt_mode
+        return self.recent_mode
+
     def record_accepted(self, mode):
         """Record only a successful API acknowledgement, not a physical state."""
         now = time.monotonic()
         self._last_command = now
         self._accepted_at = now
         self._accepted_mode = str(mode)
+        self._attempt_mode = str(mode)
+        self._attempt_at = now
 
     @property
     def recent_mode(self):
