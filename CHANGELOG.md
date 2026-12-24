@@ -1,5 +1,13 @@
 # Sürüm geçmişi / Changelog
 
+## 1.0.7 — 24 Aralık 2026
+
+- Sections düzeninde kartın sabit üç satır yerine içeriğine uygun yükseklik alması sağlandı; standart kart aralığı korunur.
+- Kartın görsel ölçüleri ve 1.0.6 komut davranışı değişmedi.
+- GitHub tanıtımı, gerçek kart ve dashboard ekran görüntüleri, Türkçe/İngilizce kurulum rehberi güncellendi. Eski YAML örneği ayrı dosyada korunur.
+- Content-sized Sections height, unchanged control behavior, refreshed documentation and real dashboard screenshots.
+
+
 ## 1.0.6 — 24 Aralık 2026
 
 - Orijinal button-card tasarımına göre ölçülen ikon merkezi, tema yazı renkleri, durum rozeti yüksekliği ve yerleşik HA hover/dokunma ripple etkisi düzeltildi.

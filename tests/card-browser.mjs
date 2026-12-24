@@ -8,7 +8,7 @@ let playwright;
 try { playwright = require("playwright"); }
 catch { playwright = require("../.test-browser/node_modules/playwright"); }
 const {chromium} = playwright;
-const html = `<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;padding:12px;background:#17191a;color:#ddd;--primary-text-color:#ddd;--secondary-text-color:#9b9b9b;font:14px Roboto,Noto,sans-serif}.fixture{width:450px;max-width:100%}ha-card{display:block}ha-icon{display:inline-block}</style><div class="fixture" id="normal"></div><div id="editor"></div><hui-card-picker id="picker"></hui-card-picker><script type="module">
+const html = `<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;padding:12px;background:#17191a;color:#ddd;--primary-text-color:#ddd;--secondary-text-color:#9b9b9b;font:14px Roboto,Noto,sans-serif}.fixture{width:450px;max-width:100%}#section{display:grid;width:450px;max-width:100%;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(56px,auto);gap:8px}#section>div{grid-column:span 12}#section .fit-rows{height:calc(var(--row-size) * 64px - 8px);grid-row:span var(--row-size)}#section .following{height:56px}ha-card{display:block}ha-icon{display:inline-block}</style><div class="fixture" id="normal"></div><div id="section"></div><div id="editor"></div><hui-card-picker id="picker"></hui-card-picker><script type="module">
 import {KaracaConnectCard} from "/card.js";
 // Model HA's nested inline SVG host and its baseline behavior, which caused
 // the measured 3.35px icon drift in the user's real dashboard.
@@ -32,6 +32,16 @@ window.calls=[];window.configs=[];window.fixture=fixture;
 const card=document.createElement("karaca-connect-card");const hass=fixture(1);card.setConfig(KaracaConnectCard.getStubConfig(hass));card.hass=hass;document.querySelector("#normal").append(card);window.card=card;
 const editor=document.createElement("karaca-connect-card-editor");editor.addEventListener("config-changed",e=>window.configs.push(e.detail.config));editor.setConfig({});editor.hass=fixture(2);document.querySelector("#editor").append(editor);window.editor=editor;
 const preview=document.createElement("karaca-connect-card");preview.setConfig({device:"entry-1"});preview.hass=fixture(1);document.querySelector("#picker").append(preview);window.preview=preview;
+// Model the official Sections wrapper: fixed numeric rows reserve 56px
+// plus 8px gaps; content-sized rows have no fit-rows constraint.
+const section=document.querySelector("#section");
+const wrapper=document.createElement("div"), following=document.createElement("div");
+const sectionCard=document.createElement("karaca-connect-card");
+sectionCard.setConfig(KaracaConnectCard.getStubConfig(hass));sectionCard.hass=hass;
+const options=sectionCard.getGridOptions();
+if(typeof options.rows==="number"){wrapper.classList.add("fit-rows");wrapper.style.setProperty("--row-size",options.rows);}
+following.className="following";wrapper.append(sectionCard);section.append(wrapper,following);
+window.sectionCard=sectionCard;
 window.ready=true;
 </script>`;
 const moduleFile = fileURLToPath(new URL("../custom_components/karaca_connect/frontend/karaca-connect-card.js", import.meta.url));
@@ -50,6 +60,18 @@ try {
   const normal=page.locator("#normal karaca-connect-card");
   assert.equal(await normal.locator(".title").innerText(),"Karaca Çaycı");
   assert.equal(await normal.locator(".status").innerText(),"Kapalı");
+  const sectionLayout=await page.evaluate(()=>{
+    const card=window.sectionCard, wrapper=card.parentElement, following=wrapper.nextElementSibling;
+    const b=card.getBoundingClientRect(), w=wrapper.getBoundingClientRect(), f=following.getBoundingClientRect();
+    return {options:card.getGridOptions(),height:b.height,extra:w.height-b.height,gap:f.top-b.bottom};
+  });
+  assert.equal(sectionLayout.options.rows,"auto");
+  assert.equal(sectionLayout.options.columns,12);
+  assert.equal(sectionLayout.options.min_columns,6);
+  assert.equal(sectionLayout.height,156,"the original card height must not change");
+  assert.ok(Math.abs(sectionLayout.extra)<.75,JSON.stringify(sectionLayout));
+  assert.ok(Math.abs(sectionLayout.gap-8)<.75,JSON.stringify(sectionLayout));
+  console.log("Sections layout:",JSON.stringify(sectionLayout));
   const sizes=await normal.evaluate(c=>{
     const r=c.shadowRoot, b=r.querySelector("ha-card"), g=r.querySelector(".grid"), m=[...r.querySelectorAll(".mode")];
     return {radius:getComputedStyle(b).borderRadius,gap:getComputedStyle(g).gap,rows:getComputedStyle(g).gridTemplateRows,positions:m.map(x=>[x.offsetLeft,x.offsetTop,x.offsetWidth,x.offsetHeight])};
