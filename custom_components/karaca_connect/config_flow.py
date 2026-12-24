@@ -14,7 +14,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class KaracaConnectConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    VERSION = 1
+    VERSION = 2
 
     def __init__(self):
         self._email = None

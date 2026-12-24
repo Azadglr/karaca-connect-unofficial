@@ -2,7 +2,6 @@
 
 import asyncio
 import logging
-import time
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.helpers.entity import EntityCategory
@@ -24,9 +23,10 @@ from .const import (
     SETTING_TEA_NOTIFICATION,
     SETTING_VOICE,
 )
+from .entity_identity import card_attributes, scoped_unique_id
+from .command_guard import CommandGuard
 
 _LOGGER = logging.getLogger(__name__)
-_last_command_time = 0
 
 MODE_SWITCHES = [
     ("karaca_cay_demleme", "Çay Demleme", MODE_TEA_BREWING, "mdi:tea"),
@@ -56,8 +56,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
     except Exception as err:
         _LOGGER.warning("Karaca settings could not be loaded: %s", err)
         settings = []
+    command_guard = CommandGuard()
     entities = [
-        KaracaModeSwitch(api, coordinator, entry, unique_id, name, mode_id, icon)
+        KaracaModeSwitch(api, coordinator, entry, unique_id, name, mode_id, icon, command_guard)
         for unique_id, name, mode_id, icon in MODE_SWITCHES
     ]
     entities.extend(
@@ -81,12 +82,13 @@ class KaracaBaseDevice:
 class KaracaModeSwitch(KaracaBaseDevice, CoordinatorEntity, SwitchEntity):
     """Güvenli mod switch'i."""
 
-    def __init__(self, api, coordinator, entry, unique_id, name, mode_id, icon):
+    def __init__(self, api, coordinator, entry, unique_id, name, mode_id, icon, command_guard):
         super().__init__(coordinator)
         self.api = api
         self.entry = entry
         self.mode_id = mode_id
-        self._attr_unique_id = unique_id
+        self._command_guard = command_guard
+        self._attr_unique_id = scoped_unique_id(entry.entry_id, unique_id)
         self._attr_name = name
         self._attr_icon = icon
 
@@ -99,6 +101,7 @@ class KaracaModeSwitch(KaracaBaseDevice, CoordinatorEntity, SwitchEntity):
     def extra_state_attributes(self):
         detail = self.coordinator.data.get("detail", {})
         return {
+            **card_attributes(self.entry, f"mode_{self.mode_id}"),
             "mode_id": self.mode_id,
             "current_mode": detail.get("mode"),
             "current_mode_name": detail.get("modeName"),
@@ -114,14 +117,11 @@ class KaracaModeSwitch(KaracaBaseDevice, CoordinatorEntity, SwitchEntity):
         await self.coordinator.async_request_refresh()
 
     def _command_allowed(self, cooldown_seconds=5):
-        global _last_command_time
-        now = time.time()
-        if now - _last_command_time < cooldown_seconds:
-            return False
-        _last_command_time = now
-        return True
+        return self._command_guard.allow(cooldown_seconds)
 
     async def async_turn_on(self, **kwargs):
+        if not self.available:
+            return
         detail = self.coordinator.data.get("detail", {})
         current_mode = detail.get("mode")
         if str(current_mode) == str(self.mode_id):
@@ -134,6 +134,8 @@ class KaracaModeSwitch(KaracaBaseDevice, CoordinatorEntity, SwitchEntity):
         await self._double_refresh()
 
     async def async_turn_off(self, **kwargs):
+        if not self.available:
+            return
         detail = self.coordinator.data.get("detail", {})
         current_mode = detail.get("mode")
         if str(current_mode) != str(self.mode_id):
@@ -154,7 +156,7 @@ class KaracaSettingSwitch(KaracaBaseDevice, SwitchEntity):
         self.entry = entry
         self.setting_id = setting_id
         self._settings = initial_settings
-        self._attr_unique_id = unique_id
+        self._attr_unique_id = scoped_unique_id(entry.entry_id, unique_id)
         self._attr_name = name
         self._attr_icon = "mdi:bell"
         self._attr_entity_category = EntityCategory.CONFIG

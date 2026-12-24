@@ -12,7 +12,7 @@
   <a href="https://github.com/Azadglr/karaca-connect-unofficial/issues">Destek</a>
 </p>
 <p align="center">
-  <img alt="v1.0.4" src="https://img.shields.io/badge/version-1.0.4-438E78?style=flat-square">
+  <img alt="v1.0.5" src="https://img.shields.io/badge/version-1.0.5-438E78?style=flat-square">
   <img alt="Home Assistant 2025.3+" src="https://img.shields.io/badge/Home%20Assistant-2025.3%2B-41BDF5?style=flat-square">
   <img alt="MIT" src="https://img.shields.io/badge/license-MIT-68758C?style=flat-square">
 </p>
@@ -51,13 +51,15 @@ Cihaz keşfi, Türkçe durum sensörü, bildirimler, ses ve hatırlatıcı ayarl
 
 ## Dashboard
 
-<p align="center">
-  <img src="docs/images/dashboard-modern.svg" width="620" alt="Karaca Çaycı panel tasarım örneği">
-</p>
+**1.0.5 ile hazır Karaca Çaycı kartı otomatik gelir.** HACS güncellemesinden sonra Home Assistant'ı yeniden başlatın ve tarayıcıyı yenileyin.
 
-Dört mod tek çerçevededir. Aktif mod renkli gösterilir; su kaynarken yumuşak animasyon, su kaynadığında sabit yeşil-turkuaz vurgu görünür. Kart altındaki gereksiz “Çalışıyor / Kapalı / Kullanılamıyor” metinleri kaldırılmıştır.
+1. Dashboard'u düzenleyin → **Kart ekle** → **Karta göre**.
+2. Topluluk/özel kartlar bölümünde (veya arama kutusunda) **Karaca Çaycı** kartını seçin.
+3. Tek cihaz varsa otomatik seçilir. Birden fazla Karaca cihazı için görsel cihaz listesinden seçim yapın ve kaydedin. Kartı destekleyen yeni Home Assistant sürümlerinde **Varlığa göre** Karaca varlığı seçildiğinde de önerilir.
 
-**Kart eklemek için:** HACS üzerinden [button-card](https://github.com/custom-cards/button-card) yükleyin, ardından Home Assistant'ta **Dashboard'u düzenle → Kart ekle → Manuel** adımlarını açın. Aşağıdaki kodu **bu sayfadan doğrudan** kopyalayın ve kaydedin. Ek `stack-in-card` gerekmez.
+Kart entegrasyonla birlikte gelir. Ek button-card kurulumu veya manuel YAML gerekmez. Var olan dashboard'lara kendiliğinden kart eklenmez. Dört mod, mevcut minimalist tasarım ve gerçek bağlantı/durum göstergesi korunur. Cihaz seçiminde Home Assistant kimlikleri kullanılır; varlıkları yeniden adlandırmanız kartı bozmaz. Cihaz eklemek için Ayarlar → Cihazlar ve Hizmetler bölümünden Karaca Connect entegrasyonu ekleyin; her cihaz ayrı bir yapılandırma girişidir.
+
+Sürüm 1.0.4 ve daha eski kurulumların manuel YAML örneği aşağıda geriye dönük uyumluluk amacıyla korunmuştur. Eski kartın çalışmaya devam etmesi için button-card eklentisini kaldırmayın.
 
 <details>
 <summary><strong>📋 Animasyonlu Dashboard YAML kodunu aç ve kopyala</strong></summary>
@@ -475,4 +477,4 @@ Hata ve öneriler: [GitHub Issues](https://github.com/Azadglr/karaca-connect-uno
 
 Paylaşılan hata kayıtlarından parolaları, erişim anahtarlarını ve cihaz kimliklerini çıkarın. Proje [MIT Lisansı](LICENSE) ile sunulur. Bu yazılım resmî Karaca hizmeti değildir.
 
-**Güncel sürüm: v1.0.4.**
+**Güncel sürüm: v1.0.5.**

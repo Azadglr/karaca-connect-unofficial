@@ -4,6 +4,7 @@ from homeassistant.components.sensor import SensorEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, translate_state
+from .entity_identity import card_attributes, scoped_unique_id
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -27,8 +28,11 @@ class KaracaStatusSensor(KaracaBaseSensor):
     """Tek durum sensörü."""
 
     _attr_name = "Durum"
-    _attr_unique_id = "karaca_cayci_durum"
     _attr_icon = "mdi:kettle-pour-over"
+
+    def __init__(self, coordinator, entry):
+        super().__init__(coordinator, entry)
+        self._attr_unique_id = scoped_unique_id(entry.entry_id, "karaca_cayci_durum")
 
     @property
     def native_value(self):
@@ -52,6 +56,7 @@ class KaracaStatusSensor(KaracaBaseSensor):
         meta = self.coordinator.data.get("meta", {})
 
         return {
+            **card_attributes(self.entry, "status"),
             "mode": detail.get("mode"),
             "mode_state": detail.get("modeState"),
             "mode_name": translate_state(detail.get("modeName")),

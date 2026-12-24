@@ -24,3 +24,6 @@ README_CUSTOMER.txt
 secrets.yaml
 .storage/
 default/
+
+.venv-ha/
+.test-browser/
