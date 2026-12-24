@@ -98,7 +98,7 @@ export function cardModel(hass, config) {
       const active = Boolean(valid && state.state === "on" && isRunning);
       return {
         ...mode, entityId, valid: Boolean(valid), active,
-        state: state?.state,
+        state: state?.state, updated: state?.last_updated,
         tone: active ? (mode.tone === "water" ? (/kaynadı|tamamlandı/.test(phase) ? "teal" : "coral")
           : mode.tone === "tea" ? "gold" : mode.tone === "coffee" ? "coffee" : "teal") : "",
       };
@@ -209,7 +209,8 @@ export class KaracaConnectCard extends ElementBase {
     if (this._intent && !this._intent.inFlight) {
       const observed = m.modes.find((mode) => mode.role === this._intent.role);
       const expected = this._intent.action === "turn_on" ? "on" : "off";
-      if (observed?.valid && observed.state === expected) {
+      const fresh = !this._intent.uncertain || (observed?.updated && observed.updated !== this._intent.observedUpdate);
+      if (observed?.valid && observed.state === expected && fresh) {
         this._intent = undefined;
         clearTimeout(this._intentTimer);
       }
@@ -270,7 +271,7 @@ export class KaracaConnectCard extends ElementBase {
     }
     const action = prior?.role === role
       ? "turn_off" : mode.state === "on" ? "turn_off" : "turn_on";
-    const request = { role, action, inFlight: true };
+    const request = { role, action, inFlight: true, observedUpdate: mode.updated };
     clearTimeout(this._intentTimer);
     clearTimeout(this._errorTimer);
     this._intent = request;
@@ -283,24 +284,35 @@ export class KaracaConnectCard extends ElementBase {
       request.inFlight = false;
       request.acceptedAt = Date.now();
       this._render();
-      if (this._intent === request) {
-        // Never show a physical change as confirmed until the state reports it.
-        this._intentTimer = setTimeout(() => {
-          if (this._intent === request) {
-            this._intent = undefined;
-            this._setError("Durum doğrulanmadı");
-          }
-        }, 10000);
-      }
+      this._waitForState(request);
     } catch (error) {
       if (this._intent !== request) return;
-      this._intent = undefined;
       const msg = String(error?.message || "");
-      this._setError(action === "turn_off" ? "Kapatma doğrulanmadı"
-        : msg.includes("komut koruması") ? "Biraz bekleyin"
-        : msg.includes("önceki komutu") ? "Önceki işlem sürüyor"
-        : "Komut iletilemedi", 4000);
+      const knownRejection = action === "turn_on" && (msg.includes("komut koruması") || msg.includes("önceki komutu"));
+      if (knownRejection) {
+        this._intent = undefined;
+        this._setError(msg.includes("komut koruması") ? "Biraz bekleyin" : "Önceki işlem sürüyor");
+      } else {
+        // If a network response is lost, an activation may already have
+        // reached the device. A second tap must still be a safe stop, not
+        // another start. Do not assume a stale off state confirms a failed stop.
+        request.inFlight = false;
+        request.uncertain = true;
+        request.acceptedAt = Date.now();
+        this._setError(action === "turn_off" ? "Kapatma doğrulanmadı" : "Başlatma doğrulanmadı", 4000);
+        this._waitForState(request);
+      }
     }
+  }
+  _waitForState(request) {
+    if (this._intent !== request) return;
+    clearTimeout(this._intentTimer);
+    this._intentTimer = setTimeout(() => {
+      if (this._intent === request) {
+        this._intent = undefined;
+        this._setError("Durum doğrulanmadı");
+      }
+    }, 10000);
   }
 }
 

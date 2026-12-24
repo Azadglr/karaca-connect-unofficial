@@ -125,6 +125,21 @@ try {
   await page.waitForFunction(()=>window.card.shadowRoot.querySelector(".status").textContent==="Kapatma doğrulanmadı");
   assert.equal(await water.getAttribute("aria-pressed"),"true");
   assert.ok(await water.isEnabled());
+  // A timed-out start must be treated conservatively: next tap cancels.
+  await page.evaluate(()=>{
+    window.calls=[];
+    const h=window.fixture(1);
+    h.callService=async(...args)=>{window.calls.push(args);if(args[1]==="turn_on") throw new Error("simulated timeout");};
+    window.card.setConfig({device:"entry-2"});
+    window.card.setConfig({device:"entry-1"});
+    window.card.hass=h;
+  });
+  await water.click();
+  await page.waitForFunction(()=>window.card.shadowRoot.querySelector(".status").textContent==="Başlatma doğrulanmadı");
+  await water.click();
+  assert.deepEqual(await page.evaluate(()=>window.calls),[
+    ["switch","turn_on",{entity_id:"switch.renamed_1_mode_6"}],
+    ["switch","turn_off",{entity_id:"switch.renamed_1_mode_6"}]]);
   assert.deepEqual(errors,[]);
   console.log("PASS real Chromium: exact layout, card registry, safe clicks, no preview calls, visual picker, single/multi-device and missing selection");
 } finally {await browser?.close();await new Promise(resolve=>server.close(resolve));}
