@@ -5,15 +5,15 @@
 <p align="center"><strong>Çayınız, kahveniz ve sıcak suyunuz. Tek kartta.</strong></p>
 <p align="center">Karaca Connect cihazlarını Home Assistant üzerinden kontrol edin.<br>Hazır, kompakt ve temanızla uyumlu bir arayüz; ek kart veya YAML kurulumu gerekmez.</p>
 <p align="center">
-  <a href="https://github.com/Azadglr/karaca-connect-unofficial/releases/latest"><img alt="Güncel sürüm" src="https://img.shields.io/github/v/release/Azadglr/karaca-connect-unofficial?label=s%C3%BCr%C3%BCm&color=438E78&style=flat-square"></a>
+  <a href="https://github.com/Azadglr/karaca-connect-unofficial/releases/latest"><img alt="Güncel sürüm v1.0.7" src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.0.7-438E78?style=flat-square"></a>
   <img alt="Home Assistant 2025.3+" src="https://img.shields.io/badge/Home%20Assistant-2025.3%2B-41BDF5?style=flat-square">
   <img alt="HACS 2.0+" src="https://img.shields.io/badge/HACS-2.0%2B-41BDF5?style=flat-square">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-68758C?style=flat-square"></a>
 </p>
 <p align="center">
-  <img src="docs/images/karaca-card-live.jpg" alt="Gerçek Home Assistant Karaca Çaycı kartı; çay, su, filtre kahve ve mama suyu kontrolleri" width="540">
+  <img src="docs/images/karaca-card-showcase.png" alt="Karaca Çaycı kartı 1.0.7: su kaynatılıyor örnek durumu" width="570">
 </p>
-<p align="center"><sub>Gerçek Home Assistant ekranından alınan kart görüntüsü.</sub></p>
+<p align="center"><sub>1.0.7 kartının yüksek çözünürlüklü önizlemesi · Su kaynatılıyor.</sub></p>
 <p align="center">
   <a href="#kurulum">Kurulum</a> ·
   <a href="#dashboard">Dashboard</a> ·
@@ -60,9 +60,9 @@
 ## Dashboard
 
 <p align="center">
-  <img src="docs/images/karaca-dashboard-live.jpg" alt="Karaca Çaycı kartı diğer Home Assistant medya kartlarıyla birlikte canlı dashboard üzerinde" width="420">
+  <img src="docs/images/karaca-dashboard-showcase.png" alt="Karaca Çaycı kartı 1.0.7: su kaynadı örnek durumu" width="570">
 </p>
-<p align="center"><sub>Canlı dashboard örneği. Kart, diğer Home Assistant kartlarıyla aynı düzen içinde çalışır.</sub></p>
+<p align="center"><sub>Su kaynatma tamamlandığında renk ve durum rozeti değişir. Görsel, gerçek kart bileşeninin örnek verilerle oluşturulmuş yüksek çözünürlüklü önizlemesidir.</sub></p>
 
 **Yeni kartı eklemek için:**
 
@@ -76,7 +76,7 @@ Kart entegrasyonla birlikte gelir; ek `button-card` veya manuel YAML gerekmez. M
 
 - Sections (Bölümler) düzeninde kart yüksekliği artık içeriğine göre hesaplanır. Gereksiz alt boşluk giderilir; standart kart aralığı korunur.
 - Mevcut minimalist tasarım, ikonlar, renkler, dört mod ve güvenli açma/kapatma davranışı değişmez.
-- Güncel gerçek cihaz ekran görüntüleri ve daha sade kurulum rehberi eklendi.
+- Yüksek çözünürlüklü kart önizlemeleri ve sade kurulum rehberi.
 
 **Güncelleme:** HACS → Karaca Connect Unofficial → Güncelle → Home Assistant'ı yeniden başlat → tarayıcıyı yenile. Daha önce kart yüksekliği elle sabitlendiyse kartın düzen ayarındaki yüksekliği otomatik olarak ayarlayın. Kartı silip yeniden eklemek gerekmez.
 

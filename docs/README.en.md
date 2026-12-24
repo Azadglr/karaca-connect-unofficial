@@ -3,12 +3,12 @@
 <p align="center"><strong>Tea, coffee and hot water. All in one card.</strong></p>
 <p align="center">Control your Karaca Connect devices from Home Assistant. A compact, theme-aware dashboard card is included; no additional custom card or YAML required.</p>
 <p align="center">
-  <a href="https://github.com/Azadglr/karaca-connect-unofficial/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Azadglr/karaca-connect-unofficial?label=release&color=438E78&style=flat-square"></a>
+  <a href="https://github.com/Azadglr/karaca-connect-unofficial/releases/latest"><img alt="Latest release v1.0.7" src="https://img.shields.io/badge/release-v1.0.7-438E78?style=flat-square"></a>
   <img alt="Home Assistant 2025.3+" src="https://img.shields.io/badge/Home%20Assistant-2025.3%2B-41BDF5?style=flat-square">
   <img alt="HACS 2.0+" src="https://img.shields.io/badge/HACS-2.0%2B-41BDF5?style=flat-square">
 </p>
-<p align="center"><img src="images/karaca-card-live.jpg" alt="Karaca card photographed directly from Home Assistant" width="540"></p>
-<p align="center"><sub>Actual Home Assistant card screenshot.</sub></p>
+<p align="center"><img src="images/karaca-card-showcase.png" alt="Karaca dashboard card 1.0.7 showing a sample boiling water state" width="570"></p>
+<p align="center"><sub>High-resolution preview of the actual 1.0.7 card · Boiling water.</sub></p>
 <p align="center"><a href="../README.md">Türkçe</a> · <a href="#installation">Installation</a> · <a href="#dashboard">Dashboard</a> · <a href="../CHANGELOG.md">Changelog</a></p>
 
 > [!NOTE]
@@ -47,8 +47,8 @@ Copy [custom_components/karaca_connect](../custom_components/karaca_connect) int
 
 ## Dashboard
 
-<p align="center"><img src="images/karaca-dashboard-live.jpg" alt="Karaca card alongside other Home Assistant dashboard controls" width="420"></p>
-<p align="center"><sub>Actual dashboard example.</sub></p>
+<p align="center"><img src="images/karaca-dashboard-showcase.png" alt="Karaca dashboard card 1.0.7 showing a sample boiled water state" width="570"></p>
+<p align="center"><sub>When boiling is complete, the status and accent color change. High-resolution preview of the actual card rendered with sample device states.</sub></p>
 
 1. Edit your dashboard and choose **Add card → By card**.
 2. Find **Karaca Çaycı** under community/custom cards.
@@ -60,7 +60,7 @@ No separate `button-card` or YAML setup is required. Existing dashboards are not
 
 - Sections layout now uses content-sized height, removing excess space below the card while retaining normal spacing.
 - Existing minimalist design, four modes, colors and command handling remain unchanged.
-- Refreshed documentation with actual Home Assistant screenshots.
+- Refreshed documentation with high-resolution card previews.
 
 Update in HACS, restart Home Assistant, and refresh the browser. If a card was manually resized before, set its layout height to automatic. No removal or re-addition is required.
 
