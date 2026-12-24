@@ -204,6 +204,6 @@ async def test_card_module_registration_when_frontend_present_and_headless_safe(
     assert path.url_path=="/karaca_connect_static/karaca-connect-card.js"
     from pathlib import Path
     assert Path(path.path).is_file()
-    add.assert_called_once_with(hass,"/karaca_connect_static/karaca-connect-card.js?v=1.0.6")
+    add.assert_called_once_with(hass,"/karaca_connect_static/karaca-connect-card.js?v=1.0.7")
     headless=SimpleNamespace(config=SimpleNamespace(components=set()))
     assert await async_setup(headless,{})

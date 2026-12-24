@@ -200,7 +200,8 @@ export class KaracaConnectCard extends ElementBase {
   static getStubConfig(hass) { return stubConfig(hass); }
   static getConfigElement() { return document.createElement("karaca-connect-card-editor"); }
   getCardSize() { return 3; }
-  getGridOptions() { return { rows: 3, columns: 12, min_columns: 6 }; }
+  // Sections must follow the actual card height, not reserve three fixed rows.
+  getGridOptions() { return { rows: "auto", columns: 12, min_columns: 6 }; }
   connectedCallback() { this._render(); }
   _model() { return cardModel(this._hass, this._config); }
   _render() {
