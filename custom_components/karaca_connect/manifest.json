@@ -1,6 +1,9 @@
 {
   "domain": "karaca_connect",
   "name": "Karaca Connect Unofficial",
+  "after_dependencies": [
+    "frontend"
+  ],
   "codeowners": [
     "@Azadglr"
   ],
@@ -10,5 +13,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Azadglr/karaca-connect-unofficial/issues",
   "requirements": [],
-  "version": "1.0.4"
+  "version": "1.0.5"
 }

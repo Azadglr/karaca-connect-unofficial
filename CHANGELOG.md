@@ -1,5 +1,13 @@
 # Sürüm geçmişi / Changelog
 
+## 1.0.5 — 24 Aralık 2026
+
+- Entegrasyona gömülü, bağımsız Karaca Çaycı dashboard kartı: HACS güncellemesinden sonra YAML veya ek kart bağımlılığı olmadan kart seçiciye gelir.
+- Gönderilen kompakt 2×2 tasarım, gerçek durum rozeti ve cihazın mod renkleri korunur. Tek cihaz otomatik; çoklu cihazda görsel seçim.
+- Cihaz başına benzersiz varlık kimlikleri ve geriye dönük registry migration; eski entity_id, cihaz bağlantısı ve otomasyonlar korunur.
+- Beş saniyelik mod komut koruması cihaz başına ayrılır. Çevrimdışı/eksik/belirsiz cihazlara karttan komut gönderilmez.
+- Yeni kart mevcut dashboard'lara otomatik eklenmez; eski YAML örneği korunur.
+
 ## 1.0.4 — 14 Kasım 2026
 
 **Türkçe**
