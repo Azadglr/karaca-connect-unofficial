@@ -12,7 +12,7 @@
   <a href="https://github.com/Azadglr/karaca-connect-unofficial/issues">Destek</a>
 </p>
 <p align="center">
-  <img alt="v1.0.5" src="https://img.shields.io/badge/version-1.0.5-438E78?style=flat-square">
+  <img alt="v1.0.6" src="https://img.shields.io/badge/version-1.0.6-438E78?style=flat-square">
   <img alt="Home Assistant 2025.3+" src="https://img.shields.io/badge/Home%20Assistant-2025.3%2B-41BDF5?style=flat-square">
   <img alt="MIT" src="https://img.shields.io/badge/license-MIT-68758C?style=flat-square">
 </p>
@@ -56,6 +56,8 @@ Cihaz keşfi, Türkçe durum sensörü, bildirimler, ses ve hatırlatıcı ayarl
 1. Dashboard'u düzenleyin → **Kart ekle** → **Karta göre**.
 2. Topluluk/özel kartlar bölümünde (veya arama kutusunda) **Karaca Çaycı** kartını seçin.
 3. Tek cihaz varsa otomatik seçilir. Birden fazla Karaca cihazı için görsel cihaz listesinden seçim yapın ve kaydedin. Kartı destekleyen yeni Home Assistant sürümlerinde **Varlığa göre** Karaca varlığı seçildiğinde de önerilir.
+
+**1.0.6:** ikon merkezleri ve HA tema renkleri orijinal kartla eşitlendi; doğal hover/dokunma efekti eklendi. Durum yenilemesi arka planda yapılır. Başlatma komutları için koruma sürerken, hızlı kapatma isteği sessizce atlanmaz. Durum ancak cihazdan gelen gerçek veriyle doğrulanır.
 
 Kart entegrasyonla birlikte gelir. Ek button-card kurulumu veya manuel YAML gerekmez. Var olan dashboard'lara kendiliğinden kart eklenmez. Dört mod, mevcut minimalist tasarım ve gerçek bağlantı/durum göstergesi korunur. Cihaz seçiminde Home Assistant kimlikleri kullanılır; varlıkları yeniden adlandırmanız kartı bozmaz. Cihaz eklemek için Ayarlar → Cihazlar ve Hizmetler bölümünden Karaca Connect entegrasyonu ekleyin; her cihaz ayrı bir yapılandırma girişidir.
 
@@ -477,4 +479,4 @@ Hata ve öneriler: [GitHub Issues](https://github.com/Azadglr/karaca-connect-uno
 
 Paylaşılan hata kayıtlarından parolaları, erişim anahtarlarını ve cihaz kimliklerini çıkarın. Proje [MIT Lisansı](LICENSE) ile sunulur. Bu yazılım resmî Karaca hizmeti değildir.
 
-**Güncel sürüm: v1.0.5.**
+**Güncel sürüm: v1.0.6.**

@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
+from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.karaca_connect import async_migrate_entry, async_setup
 from custom_components.karaca_connect.command_guard import CommandGuard
@@ -84,27 +85,113 @@ def test_device_identity_and_markers_are_distinct_and_no_cloud_data():
     assert card_attributes(a,"status") == {"karaca_card_device":"A","karaca_card_role":"status","karaca_card_name":"Karaca A"}
 
 
+def fake_coordinator(mode=1):
+    c = Mock(data={"detail":{"mode":mode},"meta":{"connected":True}},last_update_success=True)
+    c.config_entry = None
+    return c
+
+
+def mode_switch(api, coordinator, e, mode, guard):
+    switch = KaracaModeSwitch(api, coordinator, e, f"test_{mode}", "Mode", mode, "mdi:kettle", guard)
+    switch._schedule_refresh = Mock()
+    return switch
+
+
 @pytest.mark.asyncio
-async def test_modes_use_per_device_guard_and_do_not_turn_off_inactive_mode():
-    api=SimpleNamespace(set_mode=AsyncMock())
-    c=Mock(data={"detail":{"mode":1},"meta":{"connected":True}},last_update_success=True)
-    c.config_entry=None
+async def test_cooldown_only_blocks_activation_not_standby():
+    api=SimpleNamespace(set_mode=AsyncMock(),get_detail=AsyncMock(return_value={"detail":{"mode":1},"meta":{"connected":True}}))
+    c=fake_coordinator()
     guard=CommandGuard()
     a=entry("A")
-    tea=KaracaModeSwitch(api,c,a,"karaca_cay_demleme","Tea",9,"mdi:tea",guard)
-    water=KaracaModeSwitch(api,c,a,"karaca_su_kaynatma","Water",6,"mdi:kettle",guard)
-    b=KaracaModeSwitch(api,c,entry("B"),"karaca_su_kaynatma","Water",6,"mdi:kettle",CommandGuard())
-    for m in (tea,water,b):
-        m._double_refresh=AsyncMock()
+    tea=mode_switch(api,c,a,9,guard)
+    water=mode_switch(api,c,a,6,guard)
+    b=mode_switch(api,c,entry("B"),6,CommandGuard())
+
     await tea.async_turn_on()
-    await water.async_turn_on()  # same device within cooldown, blocked
-    await b.async_turn_on()      # separate device, allowed
+    with pytest.raises(HomeAssistantError,match="komut koruması"):
+        await water.async_turn_on()       # heating on same device blocked
+    await b.async_turn_on()               # separate device
+    await water.async_turn_off()         # must not cancel tea
     assert [x.args for x in api.set_mode.call_args_list] == [(9,True),(6,True)]
-    await tea.async_turn_off()  # current mode is standby, not tea
-    assert api.set_mode.await_count==2
+    await tea.async_turn_off()           # even with stale standby and 5s cooldown
+    assert [x.args for x in api.set_mode.call_args_list] == [(9,True),(6,True),(1,True)]
     c.last_update_success=False
-    await b.async_turn_on()
-    assert api.set_mode.await_count==2
+    with pytest.raises(HomeAssistantError,match="bağlantısı yok"):
+        await b.async_turn_on()
+    assert api.set_mode.await_count==3
+
+
+@pytest.mark.asyncio
+async def test_stop_waits_for_previous_write_but_heating_is_never_queued():
+    started=asyncio.Event()
+    release=asyncio.Event()
+    writes=[]
+    async def set_mode(mode,active):
+        writes.append((mode,active))
+        if mode==9:
+            started.set()
+            await release.wait()
+    api=SimpleNamespace(set_mode=set_mode,get_detail=AsyncMock(return_value={"detail":{"mode":1},"meta":{"connected":True}}))
+    c=fake_coordinator()
+    a=entry("A")
+    guard=CommandGuard()
+    tea=mode_switch(api,c,a,9,guard)
+    water=mode_switch(api,c,a,6,guard)
+    start=asyncio.create_task(tea.async_turn_on())
+    await asyncio.wait_for(started.wait(),1)
+    stop=asyncio.create_task(tea.async_turn_off())
+    await asyncio.sleep(0)
+    assert not stop.done()
+    with pytest.raises(HomeAssistantError,match="önceki komutu"):
+        await water.async_turn_on()
+    assert writes==[(9,True)]
+    release.set()
+    await asyncio.wait_for(asyncio.gather(start,stop),1)
+    assert writes==[(9,True),(1,True)]
+    assert not guard.lock.locked()
+
+
+@pytest.mark.asyncio
+async def test_ambiguous_activation_failure_can_still_be_cancelled():
+    api=SimpleNamespace(
+        set_mode=AsyncMock(side_effect=[TimeoutError("activation response absent"),None]),
+        get_detail=AsyncMock(return_value={"detail":{"mode":1},"meta":{"connected":True}}),
+    )
+    c=fake_coordinator()
+    guard=CommandGuard()
+    tea=mode_switch(api,c,entry("A"),9,guard)
+    with pytest.raises(TimeoutError):
+        await tea.async_turn_on()
+    assert guard.recent_mode is None  # never pretend the start succeeded
+    assert guard.command_hint=="9"
+    await tea.async_turn_off()
+    assert [x.args for x in api.set_mode.call_args_list]==[(9,True),(1,True)]
+    assert guard.recent_mode=="1"
+
+
+@pytest.mark.asyncio
+async def test_fresh_read_prevents_stopping_different_mode():
+    api=SimpleNamespace(set_mode=AsyncMock(),get_detail=AsyncMock(return_value={"detail":{"mode":2},"meta":{"connected":True}}))
+    c=fake_coordinator()
+    guard=CommandGuard()
+    tea=mode_switch(api,c,entry("A"),9,guard)
+    await tea.async_turn_on()
+    await tea.async_turn_off()
+    api.get_detail.assert_awaited_once()
+    assert [x.args for x in api.set_mode.call_args_list]==[(9,True)]
+
+
+@pytest.mark.asyncio
+async def test_standby_failure_is_propagated_and_no_fake_acknowledgement():
+    api=SimpleNamespace(set_mode=AsyncMock(side_effect=RuntimeError("simulated rejection")),get_detail=AsyncMock())
+    c=fake_coordinator(9)
+    guard=CommandGuard()
+    tea=mode_switch(api,c,entry("A"),9,guard)
+    with pytest.raises(RuntimeError,match="simulated rejection"):
+        await tea.async_turn_off()
+    api.set_mode.assert_awaited_once_with(1,True)
+    assert guard.recent_mode is None
+    tea._schedule_refresh.assert_called_once()
 
 
 @pytest.mark.asyncio
@@ -117,6 +204,6 @@ async def test_card_module_registration_when_frontend_present_and_headless_safe(
     assert path.url_path=="/karaca_connect_static/karaca-connect-card.js"
     from pathlib import Path
     assert Path(path.path).is_file()
-    add.assert_called_once_with(hass,"/karaca_connect_static/karaca-connect-card.js?v=1.0.5")
+    add.assert_called_once_with(hass,"/karaca_connect_static/karaca-connect-card.js?v=1.0.6")
     headless=SimpleNamespace(config=SimpleNamespace(components=set()))
     assert await async_setup(headless,{})

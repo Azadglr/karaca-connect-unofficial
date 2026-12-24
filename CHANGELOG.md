@@ -1,5 +1,13 @@
 # Sürüm geçmişi / Changelog
 
+## 1.0.6 — 24 Aralık 2026
+
+- Orijinal button-card tasarımına göre ölçülen ikon merkezi, tema yazı renkleri, durum rozeti yüksekliği ve yerleşik HA hover/dokunma ripple etkisi düzeltildi.
+- Durum sorguları arka planda; mod düğmeleri sırf sunucu yanıtı bekleniyor diye topluca devre dışı kalmaz.
+- Aynı moda ikinci basış, daha önce başlatma isteği henüz doğrulanmamış olsa bile güvenli kapatma isteği olarak işlenir.
+- Cihaz başına yazma kilidi: başlatma koruması 5 saniye olarak korunur, kapatma sessizce reddedilmez ve farklı aktif program yanlışlıkla kapatılmaz. Başlatma komutları gecikmeli olarak kuyruğa alınmaz.
+- Gerçek cihaz durumu onaylanmadan aktif/kapalı gösterilmez; hata ve bağlantı kaybı açıkça görünür.
+
 ## 1.0.5 — 24 Aralık 2026
 
 - Entegrasyona gömülü, bağımsız Karaca Çaycı dashboard kartı: HACS güncellemesinden sonra YAML veya ek kart bağımlılığı olmadan kart seçiciye gelir.

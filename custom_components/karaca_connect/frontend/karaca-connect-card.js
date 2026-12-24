@@ -98,7 +98,7 @@ export function cardModel(hass, config) {
       const active = Boolean(valid && state.state === "on" && isRunning);
       return {
         ...mode, entityId, valid: Boolean(valid), active,
-        state: state?.state,
+        state: state?.state, updated: state?.last_updated,
         tone: active ? (mode.tone === "water" ? (/kaynadı|tamamlandı/.test(phase) ? "teal" : "coral")
           : mode.tone === "tea" ? "gold" : mode.tone === "coffee" ? "coffee" : "teal") : "",
       };
@@ -110,14 +110,20 @@ const CSS = `
 :host{display:block;min-width:0}
 ha-card{display:block;padding:8px 10px 10px;border-radius:22px;background:linear-gradient(90deg,rgba(31,31,31,.97) 0%,rgba(31,31,31,.82) 44%,rgba(31,31,31,.48) 75%,rgba(31,31,31,.17) 100%);border:0;box-shadow:none;overflow:hidden;box-sizing:border-box}
 .grid{display:grid;grid-template-areas:"header header" "tea water" "coffee baby";grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:38px 44px 44px;gap:6px}
-button{font:inherit;color:#e8e8e8;width:100%;min-width:0;box-sizing:border-box;text-align:left;cursor:pointer;outline-offset:-2px;border:0;box-shadow:none;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{position:relative;font:inherit;font-size:1.2em;line-height:normal;color:var(--primary-text-color,#ddd);width:100%;min-width:0;box-sizing:border-box;text-align:left;cursor:pointer;outline-offset:-2px;border:0;box-shadow:none;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid var(--primary-color,#9ed9cc)}
 button:disabled{cursor:default}
+ha-ripple{position:absolute;inset:0;pointer-events:none;border-radius:inherit;color:var(--primary-text-color,#ddd);--ha-ripple-color:var(--primary-text-color,#ddd)}
+/* HA's original native ripple drives hover/press; graceful fallback for older hosts. */
+button:has(ha-ripple:not(:defined))::after{content:"";position:absolute;inset:0;background:currentColor;opacity:0;pointer-events:none;border-radius:inherit}
+@media(hover:hover){button:not(:disabled):has(ha-ripple:not(:defined)):hover::after{opacity:var(--ha-ripple-hover-opacity,.04)}}
+button:not(:disabled):has(ha-ripple:not(:defined)):active::after{opacity:.1}
+.mode[data-pending]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
 .header{grid-area:header;display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,max-content);align-items:center;gap:8px;height:38px;padding:0 8px;border-radius:10px;background:transparent}
 .icon{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-ha-icon{--mdc-icon-size:17px;width:17px;height:17px;color:#b7b7b7}
+ha-icon{display:flex;align-items:center;justify-content:center;flex:0 0 17px;line-height:0;font-size:0;--mdc-icon-size:17px;--ha-icon-display:block;width:17px;height:17px;color:var(--secondary-text-color,#b7b7b7)}
 .title{font-size:13px;font-weight:600;line-height:1.15;white-space:normal;overflow:hidden}
-.status{justify-self:end;padding:4px 8px;border-radius:999px;max-width:clamp(84px,25vw,145px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:550;background:rgba(255,255,255,.075);color:#bbb;box-sizing:border-box}
+.status{justify-self:end;padding:4px 8px;border-radius:999px;max-width:clamp(84px,25vw,145px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:550;line-height:normal;background:rgba(255,255,255,.075);color:var(--secondary-text-color,#bbb);box-sizing:border-box}
 .mode{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:8px;height:44px;padding:0 8px;border-radius:11px;background:rgba(255,255,255,.045)}
 .mode .label{font-size:12px;font-weight:500;line-height:1.15;white-space:normal;overflow:hidden}
 .mode:disabled{opacity:.55}
@@ -128,6 +134,7 @@ ha-icon{--mdc-icon-size:17px;width:17px;height:17px;color:#b7b7b7}
 [data-tone=coffee]{--tone:223,182,155;--tone-solid:#dfb69b}
 [data-tone]:not([data-tone=""]) ha-icon{color:var(--tone-solid)}
 [data-tone]:not([data-tone=""]) .icon{background:rgba(var(--tone),.13)}
+.header[data-tone]:not([data-tone=""]) .icon{background:rgba(var(--tone),.11)}
 .header[data-tone]:not([data-tone=""]) .status{background:rgba(var(--tone),.12);color:var(--tone-solid)}
 @media(prefers-reduced-motion:no-preference){.mode,.icon,.status{transition:background .18s ease,color .18s ease,box-shadow .18s ease}}
 @media (max-width:320px){.header,.mode{gap:5px;padding-inline:6px}.status{max-width:90px}}
@@ -151,11 +158,11 @@ export class KaracaConnectCard extends ElementBase {
   constructor() {
     super();
     this._config = {};
-    this._pending = false;
+    this._intent = undefined;
     const shadow = this.attachShadow({ mode: "open" });
     shadow.innerHTML = `<style>${CSS}</style><ha-card><div class="grid">
-      <button class="header" type="button" aria-label="Karaca Çaycı durum bilgisi"><span class="icon"><ha-icon icon="mdi:kettle-steam-outline"></ha-icon></span><span class="title"></span><span class="status" role="status" aria-live="polite"></span></button>
-      ${MODES.map((mode, index) => `<button class="mode" type="button" style="grid-area:${["tea","water","coffee","baby"][index]}" data-role="${mode.role}" aria-label="${mode.label}"><span class="icon"><ha-icon icon="${mode.icon}"></ha-icon></span><span class="label">${mode.label}</span></button>`).join("")}
+      <button class="header" type="button" aria-label="Karaca Çaycı durum bilgisi"><span class="icon"><ha-icon icon="mdi:kettle-steam-outline"></ha-icon></span><span class="title"></span><span class="status" role="status" aria-live="polite"></span><ha-ripple aria-hidden="true"></ha-ripple></button>
+      ${MODES.map((mode, index) => `<button class="mode" type="button" style="grid-area:${["tea","water","coffee","baby"][index]}" data-role="${mode.role}" aria-label="${mode.label}"><span class="icon"><ha-icon icon="${mode.icon}"></ha-icon></span><span class="label">${mode.label}</span><ha-ripple aria-hidden="true"></ha-ripple></button>`).join("")}
       </div></ha-card>`;
     this._header = shadow.querySelector(".header");
     this._title = shadow.querySelector(".title");
@@ -179,7 +186,16 @@ export class KaracaConnectCard extends ElementBase {
       });
     }
   }
-  setConfig(config) { this._config = { ...config }; this._render(); }
+  setConfig(config) {
+    if (this._config.device !== config.device) {
+      this._intent = undefined;
+      clearTimeout(this._intentTimer);
+      clearTimeout(this._errorTimer);
+      this._error = undefined;
+    }
+    this._config = { ...config };
+    this._render();
+  }
   set hass(hass) { this._hass = hass; this._render(); }
   static getStubConfig(hass) { return stubConfig(hass); }
   static getConfigElement() { return document.createElement("karaca-connect-card-editor"); }
@@ -189,15 +205,34 @@ export class KaracaConnectCard extends ElementBase {
   _model() { return cardModel(this._hass, this._config); }
   _render() {
     const m = this._model();
+    // Confirmation is always the actual HA state, not the user's last tap.
+    if (this._intent && !this._intent.inFlight) {
+      const observed = m.modes.find((mode) => mode.role === this._intent.role);
+      const expected = this._intent.action === "turn_on" ? "on" : "off";
+      const fresh = !this._intent.uncertain || (observed?.updated && observed.updated !== this._intent.observedUpdate);
+      if (observed?.valid && observed.state === expected && fresh) {
+        this._intent = undefined;
+        clearTimeout(this._intentTimer);
+      }
+    }
     this._title.textContent = m.name;
-    this._status.textContent = this._error || m.phrase;
+    const progress = this._intent
+      ? (this._intent.action === "turn_on" ? "Başlatılıyor…" : "Kapatılıyor…") : "";
+    this._status.textContent = m.online ? (this._error || progress || m.phrase) : m.phrase;
     this._status.title = this._status.textContent;
     this._header.dataset.tone = m.tone;
     this._header.disabled = !m.statusId;
+    this._header.querySelector("ha-ripple").toggleAttribute("disabled", this._header.disabled);
     this._header.setAttribute("aria-label", `${m.name}: ${m.phrase}`);
     m.modes.forEach((mode, i) => {
       const button = this._buttons[i];
-      button.disabled = !mode.valid || this._pending;
+      // Keep a valid control clickable during writes/refreshes, in particular
+      // so the user can cancel a just-requested activation.
+      button.disabled = !mode.valid;
+      button.querySelector("ha-ripple").toggleAttribute("disabled", button.disabled);
+      const pending = this._intent?.role === mode.role;
+      button.toggleAttribute("data-pending", pending);
+      button.setAttribute("aria-busy", String(pending));
       button.dataset.tone = mode.tone;
       button.toggleAttribute("data-active", mode.active);
       button.setAttribute("aria-pressed", String(mode.active));
@@ -209,24 +244,75 @@ export class KaracaConnectCard extends ElementBase {
     const entityId = role === "status" ? m.statusId : m.modes.find((mode) => mode.role === role)?.entityId;
     if (entityId) emit(this, "hass-more-info", { entityId });
   }
+  _setError(message, timeout = 3000) {
+    clearTimeout(this._errorTimer);
+    this._error = message;
+    this._render();
+    this._errorTimer = setTimeout(() => {
+      this._error = undefined;
+      this._render();
+    }, timeout);
+  }
   async _toggle(role) {
-    if (this._pending || !this.isConnected || previewContext(this)) return;
+    if (!this.isConnected || previewContext(this)) return;
     const mode = this._model().modes.find((m) => m.role === role);
     if (!mode?.valid || !mode.entityId || !this._hass?.callService) return;
-    this._pending = true;
+    const prior = this._intent;
+    // A second tap of an activation (even before the cloud state changes)
+    // means stop. Never queue/repeat a heating command when a write is pending.
+    if (prior?.role === role && prior.action === "turn_off" &&
+        (prior.inFlight || Date.now() - prior.acceptedAt < 1000)) {
+      this._render();
+      return;
+    }
+    if (prior?.inFlight && prior.role !== role) {
+      this._setError("Önceki işlem sürüyor");
+      return;
+    }
+    const action = prior?.role === role
+      ? "turn_off" : mode.state === "on" ? "turn_off" : "turn_on";
+    const request = { role, action, inFlight: true, observedUpdate: mode.updated };
+    clearTimeout(this._intentTimer);
+    clearTimeout(this._errorTimer);
+    this._intent = request;
     this._error = undefined;
     this._render();
     try {
-      // Explicit turn_on/off rather than toggle; never target a device/area or
-      // all switches. State is read again when the user actually clicks.
-      await this._hass.callService("switch", mode.state === "on" ? "turn_off" : "turn_on", { entity_id: mode.entityId });
-    } catch {
-      this._error = "Komut iletilemedi";
-      setTimeout(() => { this._error = undefined; this._render(); }, 4000);
-    } finally {
-      this._pending = false;
+      await this._hass.callService("switch", action, { entity_id: mode.entityId });
+      // A stop can have superseded the initial start promise.
+      if (this._intent !== request) return;
+      request.inFlight = false;
+      request.acceptedAt = Date.now();
       this._render();
+      this._waitForState(request);
+    } catch (error) {
+      if (this._intent !== request) return;
+      const msg = String(error?.message || "");
+      const knownRejection = action === "turn_on" && (msg.includes("komut koruması") || msg.includes("önceki komutu"));
+      if (knownRejection) {
+        this._intent = undefined;
+        this._setError(msg.includes("komut koruması") ? "Biraz bekleyin" : "Önceki işlem sürüyor");
+      } else {
+        // If a network response is lost, an activation may already have
+        // reached the device. A second tap must still be a safe stop, not
+        // another start. Do not assume a stale off state confirms a failed stop.
+        request.inFlight = false;
+        request.uncertain = true;
+        request.acceptedAt = Date.now();
+        this._setError(action === "turn_off" ? "Kapatma doğrulanmadı" : "Başlatma doğrulanmadı", 4000);
+        this._waitForState(request);
+      }
     }
+  }
+  _waitForState(request) {
+    if (this._intent !== request) return;
+    clearTimeout(this._intentTimer);
+    this._intentTimer = setTimeout(() => {
+      if (this._intent === request) {
+        this._intent = undefined;
+        this._setError("Durum doğrulanmadı");
+      }
+    }, 10000);
   }
 }
 
