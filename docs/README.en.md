@@ -1,6 +1,6 @@
 <p align="center"><img src="../brand/logo.png" width="165" alt="Karaca Connect Unofficial"></p>
 <h1 align="center">Karaca Connect Unofficial</h1>
-<p align="center">Independent Home Assistant integration for Karaca Connect devices · <strong>v1.0.5</strong></p>
+<p align="center">Independent Home Assistant integration for Karaca Connect devices · <strong>v1.0.6</strong></p>
 <p align="center"><a href="../README.md">🇹🇷 Türkçe</a> · <a href="#installation">Installation</a> · <a href="#dashboard">Dashboard</a> · <a href="../CHANGELOG.md">Changelog</a></p>
 
 > [!NOTE]
@@ -31,6 +31,8 @@ Other features include automatic device discovery, a Turkish-language status sen
 ## Dashboard
 
 **Since 1.0.5, the Karaca Çaycı card is bundled and registered automatically.** Restart Home Assistant after updating from HACS, then refresh the browser. Edit a dashboard → Add card → By card, and search for **Karaca Çaycı** among community/custom cards. One configured Karaca device is selected automatically; when several exist, select one with the visual editor. Newer Home Assistant versions can also suggest the card under By entity for a supported Karaca entity.
+
+**1.0.6:** align icons and theme colors with the original card, restore native Home Assistant hover/press ripple, and keep status refreshes in the background. Activation cooldown is retained; a stop is serialized and never silently dropped. Device state remains authoritative.
 
 No button-card or YAML configuration is required. Existing dashboards are not changed and their old card configurations continue to work. The card uses stable per-device Home Assistant identities. To add another physical device, add another Karaca Connect integration entry.
 
