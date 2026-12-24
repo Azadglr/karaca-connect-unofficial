@@ -2,7 +2,8 @@
   "domain": "karaca_connect",
   "name": "Karaca Connect Unofficial",
   "after_dependencies": [
-    "frontend"
+    "frontend",
+    "http"
   ],
   "codeowners": [
     "@Azadglr"

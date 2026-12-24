@@ -6,16 +6,17 @@ from pathlib import Path
 
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.helpers import entity_registry as er
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .api import KaracaConnectApi
 from .const import CONF_DEVICE_ID, CONF_EMAIL, CONF_PASSWORD, DOMAIN, PLATFORMS, VERSION
-from .entity_identity import scoped_unique_id, legacy_entity_ids
+from .entity_identity import legacy_entity_ids, scoped_unique_id
 
 _LOGGER = logging.getLogger(__name__)
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 _CARD_URL = "/karaca_connect_static/karaca-connect-card.js"
 
@@ -26,6 +27,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     if "frontend" in hass.config.components:
         try:
             from homeassistant.components import frontend
+
             await hass.http.async_register_static_paths([
                 StaticPathConfig(
                     _CARD_URL,

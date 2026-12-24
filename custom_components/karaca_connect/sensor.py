@@ -28,10 +28,11 @@ class KaracaStatusSensor(KaracaBaseSensor):
     """Tek durum sensörü."""
 
     _attr_name = "Durum"
+    _attr_icon = "mdi:kettle-pour-over"
+
     def __init__(self, coordinator, entry):
         super().__init__(coordinator, entry)
         self._attr_unique_id = scoped_unique_id(entry.entry_id, "karaca_cayci_durum")
-    _attr_icon = "mdi:kettle-pour-over"
 
     @property
     def native_value(self):
