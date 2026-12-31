@@ -1,5 +1,10 @@
 # Sürüm geçmişi / Changelog
 
+## 1.0.8 — 1 Ocak 2027
+
+- Home Assistant Marketplace tanıtımı, güncel kart görselleri ve kurulum açıklamalarıyla yenilendi. Mevcut cihaz kontrolü değişmedi.
+- Marketplace listing refreshed with current previews and installation instructions; device control behavior unchanged.
+
 ## 1.0.7 — 24 Aralık 2026
 
 - Sections düzeninde kartın sabit üç satır yerine içeriğine uygun yükseklik alması sağlandı; standart kart aralığı korunur.

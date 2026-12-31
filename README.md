@@ -5,15 +5,15 @@
 <p align="center"><strong>Çayınız, kahveniz ve sıcak suyunuz. Tek kartta.</strong></p>
 <p align="center">Karaca Connect cihazlarını Home Assistant üzerinden kontrol edin.<br>Hazır, kompakt ve temanızla uyumlu bir arayüz; ek kart veya YAML kurulumu gerekmez.</p>
 <p align="center">
-  <a href="https://github.com/Azadglr/karaca-connect-unofficial/releases/latest"><img alt="Güncel sürüm v1.0.7" src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.0.7-438E78?style=flat-square"></a>
+  <a href="https://github.com/Azadglr/karaca-connect-unofficial/releases/latest"><img alt="Güncel sürüm v1.0.8" src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.0.8-438E78?style=flat-square"></a>
   <img alt="Home Assistant 2025.3+" src="https://img.shields.io/badge/Home%20Assistant-2025.3%2B-41BDF5?style=flat-square">
-  <img alt="HACS 2.0+" src="https://img.shields.io/badge/HACS-2.0%2B-41BDF5?style=flat-square">
+  <img alt="Marketplace / HACS" src="https://img.shields.io/badge/Marketplace%20%2F%20HACS-compatible-41BDF5?style=flat-square">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-68758C?style=flat-square"></a>
 </p>
 <p align="center">
-  <img src="docs/images/karaca-card-showcase.png" alt="Karaca Çaycı kartı 1.0.7: su kaynatılıyor örnek durumu" width="570">
+  <img src="docs/images/karaca-card-showcase.png" alt="Karaca Çaycı kartı: su kaynatılıyor örnek durumu" width="570">
 </p>
-<p align="center"><sub>1.0.7 kartının yüksek çözünürlüklü önizlemesi · Su kaynatılıyor.</sub></p>
+<p align="center"><sub>Kartın yüksek çözünürlüklü önizlemesi · Su kaynatılıyor.</sub></p>
 <p align="center">
   <a href="#kurulum">Kurulum</a> ·
   <a href="#dashboard">Dashboard</a> ·
@@ -43,9 +43,9 @@
 
 ## Kurulum
 
-[![HACS deposunu aç](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Azadglr&repository=karaca-connect-unofficial&category=integration)
+[![Marketplace deposunu aç](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Azadglr&repository=karaca-connect-unofficial&category=integration)
 
-1. HACS'te **Özel depolar** bölümüne bu GitHub adresini **Integration** türüyle ekleyin.
+1. Home Assistant 2026.11 ve sonrasında **Ayarlar → Marketplace** üzerinden bu GitHub deposunu bağlantıyla ekleyin. Önceki sürümlerde HACS'in **Özel depolar** bölümünde **Integration** türünü seçin.
 2. **Karaca Connect Unofficial** entegrasyonunu yükleyin ve Home Assistant'ı yeniden başlatın.
 3. **Ayarlar → Cihazlar ve Hizmetler → Entegrasyon ekle** yolunu izleyip Karaca Connect hesabınızla oturum açın.
 4. Birden fazla fiziksel cihaz bulunursa eklemek istediğinizi seçin. Her cihaz ayrı bir entegrasyon girişidir.
@@ -53,14 +53,14 @@
 <details>
 <summary>Manuel kurulum ve gereksinimler</summary>
 
-[custom_components/karaca_connect](custom_components/karaca_connect) klasörünü `/config/custom_components/` içine kopyalayın. Home Assistant'ı yeniden başlatın ve entegrasyonu ekleyin. Asgari sürümler: Home Assistant **2025.3.0**, HACS **2.0.0**.
+[custom_components/karaca_connect](custom_components/karaca_connect) klasörünü `/config/custom_components/` içine kopyalayın. Home Assistant'ı yeniden başlatın ve entegrasyonu ekleyin. Asgari Home Assistant sürümü **2025.3.0**. Eski Home Assistant sürümlerinde HACS **2.0.0** veya üzeri kullanılabilir.
 
 </details>
 
 ## Dashboard
 
 <p align="center">
-  <img src="docs/images/karaca-dashboard-showcase.png" alt="Karaca Çaycı kartı 1.0.7: su kaynadı örnek durumu" width="570">
+  <img src="docs/images/karaca-dashboard-showcase.png" alt="Karaca Çaycı kartı: su kaynadı örnek durumu" width="570">
 </p>
 <p align="center"><sub>Su kaynatma tamamlandığında renk ve durum rozeti değişir. Görsel, gerçek kart bileşeninin örnek verilerle oluşturulmuş yüksek çözünürlüklü önizlemesidir.</sub></p>
 
@@ -72,13 +72,11 @@
 
 Kart entegrasyonla birlikte gelir; ek `button-card` veya manuel YAML gerekmez. Mevcut dashboard'lara kendiliğinden eklenmez. Karaca varlıklarını yeniden adlandırmak, seçili cihaz bağlantısını bozmaz.
 
-## Güncel sürüm · 1.0.7
+## Güncel sürüm · 1.0.8
 
-- Sections (Bölümler) düzeninde kart yüksekliği artık içeriğine göre hesaplanır. Gereksiz alt boşluk giderilir; standart kart aralığı korunur.
-- Mevcut minimalist tasarım, ikonlar, renkler, dört mod ve güvenli açma/kapatma davranışı değişmez.
-- Yüksek çözünürlüklü kart önizlemeleri ve sade kurulum rehberi.
+Home Assistant Marketplace tanıtımı, güncel kart görselleri ve kurulum açıklamalarıyla yenilendi. Mevcut cihaz kontrolü değişmedi.
 
-**Güncelleme:** HACS → Karaca Connect Unofficial → Güncelle → Home Assistant'ı yeniden başlat → tarayıcıyı yenile. Daha önce kart yüksekliği elle sabitlendiyse kartın düzen ayarındaki yüksekliği otomatik olarak ayarlayın. Kartı silip yeniden eklemek gerekmez.
+**Güncelleme:** Marketplace (eski sürümlerde HACS) → Karaca Connect Unofficial → Güncelle → Home Assistant'ı yeniden başlat → tarayıcıyı yenile. Kartı silip yeniden eklemek gerekmez.
 
 [Son sürümü görüntüle](https://github.com/Azadglr/karaca-connect-unofficial/releases/latest) · [Tüm sürüm notları](CHANGELOG.md)
 

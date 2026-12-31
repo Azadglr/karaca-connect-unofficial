@@ -3,12 +3,12 @@
 <p align="center"><strong>Tea, coffee and hot water. All in one card.</strong></p>
 <p align="center">Control your Karaca Connect devices from Home Assistant. A compact, theme-aware dashboard card is included; no additional custom card or YAML required.</p>
 <p align="center">
-  <a href="https://github.com/Azadglr/karaca-connect-unofficial/releases/latest"><img alt="Latest release v1.0.7" src="https://img.shields.io/badge/release-v1.0.7-438E78?style=flat-square"></a>
+  <a href="https://github.com/Azadglr/karaca-connect-unofficial/releases/latest"><img alt="Latest release v1.0.8" src="https://img.shields.io/badge/release-v1.0.8-438E78?style=flat-square"></a>
   <img alt="Home Assistant 2025.3+" src="https://img.shields.io/badge/Home%20Assistant-2025.3%2B-41BDF5?style=flat-square">
-  <img alt="HACS 2.0+" src="https://img.shields.io/badge/HACS-2.0%2B-41BDF5?style=flat-square">
+  <img alt="Marketplace / HACS" src="https://img.shields.io/badge/Marketplace%20%2F%20HACS-compatible-41BDF5?style=flat-square">
 </p>
-<p align="center"><img src="images/karaca-card-showcase.png" alt="Karaca dashboard card 1.0.7 showing a sample boiling water state" width="570"></p>
-<p align="center"><sub>High-resolution preview of the actual 1.0.7 card · Boiling water.</sub></p>
+<p align="center"><img src="images/karaca-card-showcase.png" alt="Karaca dashboard card showing a sample boiling water state" width="570"></p>
+<p align="center"><sub>High-resolution preview of the actual card · Boiling water.</sub></p>
 <p align="center"><a href="../README.md">Türkçe</a> · <a href="#installation">Installation</a> · <a href="#dashboard">Dashboard</a> · <a href="../CHANGELOG.md">Changelog</a></p>
 
 > [!NOTE]
@@ -32,22 +32,22 @@
 
 ## Installation
 
-[![Open HACS repository](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Azadglr&repository=karaca-connect-unofficial&category=integration)
+[![Open Marketplace repository](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Azadglr&repository=karaca-connect-unofficial&category=integration)
 
-1. Add this GitHub repository to HACS as an **Integration** custom repository.
+1. On Home Assistant 2026.11 or later, open **Settings → Marketplace** and add this GitHub repository by link. On earlier versions, add it in HACS under custom repositories as an **Integration**.
 2. Install **Karaca Connect Unofficial** and restart Home Assistant.
 3. Go to **Settings → Devices & services → Add integration**, sign in, and select your device where prompted. Each physical device has its own integration entry.
 
 <details>
 <summary>Manual installation and requirements</summary>
 
-Copy [custom_components/karaca_connect](../custom_components/karaca_connect) into `/config/custom_components/`. Restart Home Assistant and add the integration. Minimum versions: Home Assistant **2025.3.0**, HACS **2.0.0**.
+Copy [custom_components/karaca_connect](../custom_components/karaca_connect) into `/config/custom_components/`. Restart Home Assistant and add the integration. Minimum Home Assistant version: **2025.3.0**. On earlier Home Assistant releases without Marketplace, use HACS **2.0.0** or later.
 
 </details>
 
 ## Dashboard
 
-<p align="center"><img src="images/karaca-dashboard-showcase.png" alt="Karaca dashboard card 1.0.7 showing a sample boiled water state" width="570"></p>
+<p align="center"><img src="images/karaca-dashboard-showcase.png" alt="Karaca dashboard card showing a sample boiled water state" width="570"></p>
 <p align="center"><sub>When boiling is complete, the status and accent color change. High-resolution preview of the actual card rendered with sample device states.</sub></p>
 
 1. Edit your dashboard and choose **Add card → By card**.
@@ -56,13 +56,11 @@ Copy [custom_components/karaca_connect](../custom_components/karaca_connect) int
 
 No separate `button-card` or YAML setup is required. Existing dashboards are not automatically modified. Stable per-device identities allow entity renaming without breaking card selection.
 
-## Latest release · 1.0.7
+## Latest release · 1.0.8
 
-- Sections layout now uses content-sized height, removing excess space below the card while retaining normal spacing.
-- Existing minimalist design, four modes, colors and command handling remain unchanged.
-- Refreshed documentation with high-resolution card previews.
+The Home Assistant Marketplace listing has been refreshed with current card previews and installation instructions. Existing device control behavior is unchanged.
 
-Update in HACS, restart Home Assistant, and refresh the browser. If a card was manually resized before, set its layout height to automatic. No removal or re-addition is required.
+Update in Marketplace (HACS on older versions), restart Home Assistant, and refresh the browser. No removal or re-addition is required.
 
 [Latest release](https://github.com/Azadglr/karaca-connect-unofficial/releases/latest) · [Full changelog](../CHANGELOG.md)
 
